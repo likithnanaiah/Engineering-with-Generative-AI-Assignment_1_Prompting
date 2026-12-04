@@ -1,0 +1,6 @@
+{
+  "pair_id": "pair3",
+  "strategy": "structured_comparison",
+  "dry_run": true,
+  "prompt_length_chars": 19037
+}
