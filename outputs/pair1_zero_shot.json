@@ -1,6 +1,0 @@
-{
-  "pair_id": "pair1",
-  "strategy": "zero_shot",
-  "dry_run": true,
-  "prompt_length_chars": 18530
-}
