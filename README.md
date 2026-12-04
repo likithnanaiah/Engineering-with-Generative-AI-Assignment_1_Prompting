@@ -1,19 +1,48 @@
-# Scientific Conflict Detection — Assignment 1
+Assignment 1: Detecting Scientific Conflicts with Prompting
 
-Code, gold-label annotations, and evaluation script for detecting and classifying scientific conflicts across three research paper pairs.
+Setup
 
-## Repository Structure
+Create and activate a virtual environment from the project root:
 
-- `Gold-label JSON/`: Gold-label files (`pair1.json`, `pair2.json`, `pair3.json`) and bibliographic details for the three paper pairs.
-- `Papers/`: PDFs for all three paper pairs (`1_1.pdf`, `1_2.pdf`, `2_1.pdf`, `2_2.pdf`, `3_1.pdf`, `3_2.pdf`).
-- `evaluate.py`: Extracts text from the PDFs, prompts the model with an inline template, computes evaluation metrics against the gold labels, and saves prediction JSON outputs.
-- `outputs/`: Automatically generated directory containing model output JSON files.
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
 
-## Setup
 
-Install dependencies and set your API key:
+Install dependencies:
 
-```bash
 pip install -r requirements.txt
-export GEMINI_API_KEY="your_api_key_here"
 
+
+Set your Groq API key in your environment:
+
+$env:GROQ_API_KEY="gsk_your_actual_groq_api_key_here"
+
+
+Expected Files
+
+data/papers/pair_1_a.txt .. data/papers/pair_3_b.txt: Input text (abstracts) for each paper pair.
+
+data/gold/pair_1.json .. data/gold/pair_3.json: Reference gold-label JSON files.
+
+prompts.py: Prompting strategies and Pydantic output schema.
+
+run_experiments.py: Runs the prompting strategies and writes JSON outputs.
+
+evaluate_outputs.py: Compares model outputs against the gold labels.
+
+Reproducing the JSON Outputs
+
+Run both prompting strategies (zero_shot and structured_few_shot) across all three paper pairs with fixed temperature=0.0 and --seed 42:
+
+python run_experiments.py --model openai/gpt-oss-20b --seed 42
+
+
+This creates the JSON outputs in outputs/:
+
+Individual files: outputs/<pair>_<strategy>.json
+
+Combined file: outputs/all_predictions.json
+
+To compare the generated JSON outputs against your gold labels and generate a draft evaluation table:
+
+python evaluate_outputs.py
