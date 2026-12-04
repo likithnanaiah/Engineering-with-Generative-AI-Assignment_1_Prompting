@@ -1,0 +1,27 @@
+{
+  "pair_id": "kallichanda-pair2",
+  "domain": "computer science",
+  "paper_a": {
+    "title": "Attention is not Explanation",
+    "authors": [
+      "Sarthak Jain",
+      "Byron C. Wallace"
+    ],
+    "year": 2019,
+    "doi_or_url": "https://aclanthology.org/N19-1357/"
+  },
+  "paper_b": {
+    "title": "Attention is not not Explanation",
+    "authors": [
+      "Sarah Wiegreffe",
+      "Yuval Pinter"
+    ],
+    "year": 2019,
+    "doi_or_url": "https://aclanthology.org/D19-1002/"
+  },
+  "conflicting_claim": "Attention weights in neural NLP models can serve as faithful explanations of model predictions.",
+  "conflict_type": "methodological disagreement",
+  "evidence_a": "Abstract and Sections 3–5: Across sentiment, natural language inference, and QA tasks, attention weights show weak or inconsistent correlation with gradient and leave-one-out feature importance, and alternative/adversarial attention distributions can yield nearly identical predictions.",
+  "evidence_b": "Abstract and Sections 2–5: Argues that Paper A's tests rely on unrealistic assumptions—such as detaching attention weights from downstream parameters, using uncalibrated feature-importance baselines, and running post-hoc per-instance adversarial optimization—and introduces uniform-weight baselines, random-seed variance calibration, and adversarial training to show attention can be informative under specific definitions of explanation.",
+  "explanation": "Paper A and Paper B disagree on the validity of the experimental tests and assumptions used to judge whether attention weights explain predictions. Paper A treats counterfactual or adversarial attention shifts that preserve output probabilities as evidence against explanation, whereas Paper B argues that those perturbations violate model consistency or ignore baseline variance and that attention remains useful under alternative interpretability criteria."
+}
