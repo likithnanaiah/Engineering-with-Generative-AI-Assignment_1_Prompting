@@ -4,9 +4,9 @@ from pathlib import Path
 from typing import Any
 
 VALID_CONFLICT_TYPES = {
-    "contradictory_results",
-    "methodological_disagreement",
-    "replication_failure",
+    "contradictory results",
+    "methodological disagreement",
+    "replication failure",
     "definition / scope mismatch",
     "effect-size disagreement",
     "outdated information",
@@ -23,6 +23,12 @@ REQUIRED_GOLD_KEYS = {
     "evidence_b",
     "explanation",
 }
+
+
+def normalize_label(label: str | None) -> str:
+    if not label:
+        return ""
+    return " ".join(label.strip().lower().replace("_", " ").split())
 
 
 def load_json(path: Path) -> dict[str, Any]:
@@ -42,7 +48,7 @@ def validate_gold_labels(gold_dir: Path) -> list[str]:
         if missing:
             errors.append(f"{path.name}: missing keys {sorted(missing)}")
         ctype = data.get("conflict_type")
-        if ctype not in VALID_CONFLICT_TYPES:
+        if normalize_label(ctype) not in VALID_CONFLICT_TYPES:
             errors.append(f"{path.name}: invalid conflict_type '{ctype}'")
         for side in ("paper_a", "paper_b"):
             paper = data.get(side)
@@ -51,24 +57,29 @@ def validate_gold_labels(gold_dir: Path) -> list[str]:
     return errors
 
 
-def normalize_label(label: str | None) -> str:
-    if not label:
-        return ""
-    return " ".join(label.strip().lower().replace("_", " ").split())
+def count_sentences(text: str) -> int:
+    if not text.strip():
+        return 0
+    cleaned = text.replace("!", ".").replace("?", ".")
+    return len([s for s in cleaned.split(".") if s.strip()])
 
 
-def compare_predictions(gold_dir: Path, pred_dir: Path) -> list[dict[str, Any]]:
+def compare_predictions(gold_dir: Path, pred_dir: Path) -> tuple[list[dict[str, Any]], int]:
     rows: list[dict[str, Any]] = []
+    dry_run_count = 0
     if not pred_dir.exists():
-        return rows
+        return rows, dry_run_count
 
     for pred_file in sorted(pred_dir.glob("*.json")):
         payload = load_json(pred_file)
+        if payload.get("dry_run") is True:
+            dry_run_count += 1
+            continue
+
         pair_id = payload.get("pair_id", "")
         strategy = payload.get("strategy", pred_file.stem)
         pred = payload.get("prediction", payload)
 
-        # Match pair1 / pair2 / pair3 from pair_id or filename
         matched_num = None
         for n in ("1", "2", "3"):
             if f"pair{n}" in pair_id.lower() or f"pair{n}" in pred_file.stem.lower():
@@ -82,7 +93,6 @@ def compare_predictions(gold_dir: Path, pred_dir: Path) -> list[dict[str, Any]]:
         type_match = normalize_label(gold_type) == normalize_label(pred_type)
         pred_claim = pred.get("conflicting_claim", "") if isinstance(pred, dict) else ""
         pred_expl = pred.get("explanation", "") if isinstance(pred, dict) else ""
-        sentence_count = len([s for s in pred_expl.replace("!", ".").replace("?", ".").split(".") if s.strip()])
 
         rows.append(
             {
@@ -92,11 +102,11 @@ def compare_predictions(gold_dir: Path, pred_dir: Path) -> list[dict[str, Any]]:
                 "gold_type": gold_type,
                 "pred_type": pred_type,
                 "type_match": type_match,
-                "has_claim": bool(pred_claim.strip()),
-                "expl_sentences": sentence_count,
+                "has_claim": bool(str(pred_claim).strip()),
+                "expl_sentences": count_sentences(str(pred_expl)),
             }
         )
-    return rows
+    return rows, dry_run_count
 
 
 def main() -> None:
@@ -113,9 +123,16 @@ def main() -> None:
     else:
         print(f"All 3 gold-label JSON files in '{args.gold_dir}' passed schema and label checks.")
 
-    rows = compare_predictions(args.gold_dir, args.pred_dir)
+    rows, dry_run_count = compare_predictions(args.gold_dir, args.pred_dir)
+    if dry_run_count and not rows:
+        print(
+            f"\nFound {dry_run_count} dry-run file(s) in '{args.pred_dir}' and no live predictions yet. "
+            "Set GEMINI_API_KEY and run 'python run_experiments.py' to generate live outputs."
+        )
+        return
+
     if not rows:
-        print(f"No prediction files found in '{args.pred_dir}' yet.")
+        print(f"\nNo prediction files found in '{args.pred_dir}' yet.")
         return
 
     print("\nEvaluation Summary:")
