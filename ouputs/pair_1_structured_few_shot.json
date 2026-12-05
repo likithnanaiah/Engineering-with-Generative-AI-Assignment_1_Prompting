@@ -1,0 +1,12 @@
+{
+  "pair_id": "pair1",
+  "strategy": "structured_few_shot",
+  "provider": "groq",
+  "model": "openai/gpt-oss-20b",
+  "seed": 42,
+  "output": {
+    "conflicting_claim": "Self-consistency decoding consistently improves chain-of-thought prompting performance across tasks.",
+    "conflict_type": "definition_scope_mismatch",
+    "explanation": "Paper\u202fA reports large gains from self\u2011consistency on arithmetic and commonsense benchmarks, implying universal improvement. Paper\u202fB finds that chain\u2011of\u2011thought can actually reduce accuracy on tasks where human deliberation hurts performance, using a different set of psychological tasks. The disagreement stems from the distinct task sets and evaluation scopes rather than a direct contradiction on identical benchmarks."
+  }
+}
