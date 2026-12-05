@@ -1,0 +1,12 @@
+{
+  "pair_id": "pair3",
+  "strategy": "structured_few_shot",
+  "provider": "groq",
+  "model": "openai/gpt-oss-20b",
+  "seed": 42,
+  "output": {
+    "conflicting_claim": "Spot spraying reliably achieves high weed control efficacy while reducing herbicide usage across all operating conditions.",
+    "conflict_type": "definition_scope_mismatch",
+    "explanation": "Paper\u202fA reports that increasing sprayer speed degrades detection and actuation, leading to poor weed hit rates and higher crop damage, implying limited effectiveness at higher speeds. Paper\u202fB demonstrates high efficacy (97\u202f% of broadcast) and herbicide savings on sugarcane, but does not examine speed effects or crop damage. The disagreement arises from differing evaluation scopes\u2014speed\u2011dependent performance versus overall efficacy\u2014rather than a direct contradiction on identical conditions."
+  }
+}
